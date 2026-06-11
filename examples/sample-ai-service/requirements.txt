@@ -1,0 +1,6 @@
+torch+cu121
+onnxruntime-gpu
+bitsandbytes
+fastapi
+uvicorn
+

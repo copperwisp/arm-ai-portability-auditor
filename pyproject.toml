@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arm-ai-portability-auditor"
+version = "0.1.0"
+description = "Audit AI projects for Arm64 cloud portability risks."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+keywords = ["arm64", "ai", "migration", "cloud", "portability"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+[project.scripts]
+arm-portability-auditor = "arm_portability_auditor:main"
+
+[tool.setuptools]
+py-modules = ["arm_portability_auditor"]
+package-dir = {"" = "src"}
