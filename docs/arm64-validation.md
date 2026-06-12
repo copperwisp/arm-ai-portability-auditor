@@ -1,10 +1,15 @@
-# Arm64 Validation Plan
+# Arm64 Validation Evidence
 
-The project can be prepared locally, but the strongest challenge evidence should come from an actual Arm64 runner.
+The project was validated on GitHub's hosted `ubuntu-24.04-arm` runner after the repository was published.
+
+- Public workflow run: <https://github.com/copperwisp/arm-ai-portability-auditor/actions/runs/27362801588>
+- Initial commit: `9af2d5f03cd14c0a29263125396ec4d386151d22`
+- Job: `Tests and reports on Ubuntu Arm64`
+- Result: success
 
 ## Public Repo Workflow
 
-The repository includes `.github/workflows/arm64-validation.yml`, which is intended to run on GitHub's `ubuntu-24.04-arm` hosted runner after the project is published.
+The repository includes `.github/workflows/arm64-validation.yml`, which runs on GitHub's `ubuntu-24.04-arm` hosted runner.
 
 The workflow verifies:
 
@@ -15,16 +20,13 @@ The workflow verifies:
 
 This does not prove real-world model performance. It does show that the developer workflow itself runs on Arm64 and produces reproducible migration reports there.
 
-## Submission Evidence To Capture
+## Captured Report Expectations
 
-Before Devpost submission, capture:
-
-- a successful public workflow run URL;
-- the uploaded report artifact names;
-- the risky sample finding count and score;
-- the Arm-ready sample finding count and score;
-- one screenshot or short clip of the report generation flow if a demo video is prepared.
+- Risky sample: `6` findings, portability score `24/100`.
+- Arm-ready sample: `0` findings, portability score `100/100`.
+- Uploaded artifact name: `arm64-validation-reports`.
+- Generated reports: `audit-report.md`, `audit-report.json`, `arm-ready-report.md`, `arm-ready-report.json`.
 
 ## Note
 
-The workflow is most useful once the project is hosted in a public repository, because the successful run URL and uploaded artifacts can be shared with reviewers.
+The workflow is useful challenge evidence because the successful run URL and uploaded artifacts can be shared with reviewers. It should still be paired with real workload benchmarks before a production migration decision.

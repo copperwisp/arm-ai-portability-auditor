@@ -8,7 +8,22 @@ It is designed as a lightweight migration aid for teams preparing inference serv
 
 For the Arm Create: AI Optimization Challenge, this project targets Track 2: Cloud AI. Its strongest angle is developer experience and migration/adoption value: it creates a reusable preflight workflow that helps teams find x86, CUDA-only, and cloud-instance assumptions before moving AI services to Arm64 cloud infrastructure.
 
-The included GitHub Actions workflow is intended to run the tests and report generation on an `ubuntu-24.04-arm` runner once the repository is public. See `docs/arm64-validation.md`.
+The included GitHub Actions workflow runs the tests and report generation on GitHub's hosted `ubuntu-24.04-arm` runner. See `docs/arm64-validation.md`.
+
+## Submission Evidence
+
+- Devpost project: <https://devpost.com/software/arm-ai-portability-auditor>
+- Public repository: <https://github.com/copperwisp/arm-ai-portability-auditor>
+- Arm64 validation run: <https://github.com/copperwisp/arm-ai-portability-auditor/actions/runs/27362801588>
+- Risky sample report: 6 findings, portability score 24/100.
+- Arm-ready sample report: 0 findings, portability score 100/100.
+
+## What Reviewers Can Verify Quickly
+
+1. Run the unit tests with `python -m unittest discover -s tests -v`.
+2. Generate the risky sample report and confirm it surfaces amd64, CUDA/GPU, dependency, cloud-instance, and missing-validation issues.
+3. Generate the Arm-ready sample report and confirm it scores 100.
+4. Open the public Arm64 validation run to verify the same flow passed on an actual Arm64 runner.
 
 ## What It Finds
 
@@ -81,6 +96,8 @@ arm-portability-auditor examples/sample-ai-service --markdown audit-report.md
 ## Limitations
 
 This tool is a static preflight check. It does not prove runtime performance, benchmark a model, provision Arm hardware, or guarantee that every dependency has a production-ready Arm64 build. Treat the report as a practical migration checklist, then validate on a real Arm64 runner or cloud instance before production use.
+
+The current version is intentionally lightweight and no-dependency. A stronger production version would add framework-specific rules, CI annotations, and benchmark hooks that connect static findings to real Arm cloud performance data.
 
 ## License
 
