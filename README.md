@@ -25,6 +25,10 @@ The included GitHub Actions workflow runs the tests and report generation on Git
 3. Generate the Arm-ready sample report and confirm it scores 100.
 4. Open the public Arm64 validation run to verify the same flow passed on an actual Arm64 runner.
 
+## Demo Walkthrough
+
+![Demo walkthrough](docs/demo-walkthrough.gif)
+
 ## What It Finds
 
 - hard-coded `linux/amd64`, `amd64`, `x86_64`, or other x86 platform assumptions;
