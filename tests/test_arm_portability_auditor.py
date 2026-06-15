@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from src.arm_portability_auditor import scan
+from src.arm_portability_auditor import gate_failures, scan
 
 
 class ArmPortabilityAuditorTests(unittest.TestCase):
@@ -48,6 +48,30 @@ class ArmPortabilityAuditorTests(unittest.TestCase):
         self.assertEqual(result["finding_count"], 0)
         self.assertEqual(result["files_scanned"], 1)
         self.assertEqual(result["files_skipped"], 1)
+
+    def test_gate_failures_flag_high_severity_findings(self) -> None:
+        root = Path(__file__).resolve().parents[1] / "examples" / "sample-ai-service"
+        result = scan(root)
+
+        failures = gate_failures(result, fail_on="high")
+
+        self.assertTrue(any("high=" in failure for failure in failures))
+
+    def test_gate_failures_flag_score_threshold(self) -> None:
+        root = Path(__file__).resolve().parents[1] / "examples" / "sample-ai-service"
+        result = scan(root)
+
+        failures = gate_failures(result, fail_under_score=90)
+
+        self.assertTrue(any("below required 90/100" in failure for failure in failures))
+
+    def test_gate_failures_pass_arm_ready_sample(self) -> None:
+        root = Path(__file__).resolve().parents[1] / "examples" / "arm-ready-ai-service"
+        result = scan(root)
+
+        failures = gate_failures(result, fail_on="high", fail_under_score=100)
+
+        self.assertEqual(failures, [])
 
 
 if __name__ == "__main__":

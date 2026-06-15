@@ -22,10 +22,10 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Generate risky sample report
-        run: python src/arm_portability_auditor.py examples/sample-ai-service --markdown audit-report.md --json audit-report.json
+        run: python src/arm_portability_auditor.py examples/sample-ai-service --markdown audit-report.md --json audit-report.json --github-summary
 
       - name: Generate Arm-ready sample report
-        run: python src/arm_portability_auditor.py examples/arm-ready-ai-service --markdown arm-ready-report.md --json arm-ready-report.json
+        run: python src/arm_portability_auditor.py examples/arm-ready-ai-service --markdown arm-ready-report.md --json arm-ready-report.json --fail-on high --fail-under-score 100 --github-summary
 
       - name: Verify report expectations
         run: python -c "import json, pathlib; risky=json.loads(pathlib.Path('audit-report.json').read_text()); ready=json.loads(pathlib.Path('arm-ready-report.json').read_text()); assert risky['finding_count'] > 0, risky; assert ready['finding_count'] == 0, ready; assert ready['portability_score'] == 100, ready"

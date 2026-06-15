@@ -16,6 +16,8 @@ The workflow verifies:
 - the unit test suite passes on Arm64;
 - the intentionally non-portable sample still produces findings;
 - the Arm-ready sample produces zero findings and a 100 score;
+- CI gate mode fails on high-severity blockers or score regressions when enabled;
+- GitHub Actions summary output shows the report counts directly in the run page;
 - generated Markdown and JSON reports are uploaded as workflow artifacts.
 
 This does not prove real-world model performance. It does show that the developer workflow itself runs on Arm64 and produces reproducible migration reports there.
@@ -24,6 +26,7 @@ This does not prove real-world model performance. It does show that the develope
 
 - Risky sample: `6` findings, portability score `24/100`.
 - Arm-ready sample: `0` findings, portability score `100/100`.
+- Arm-ready CI gate: `--fail-on high --fail-under-score 100`.
 - Uploaded artifact name: `arm64-validation-reports`.
 - Generated reports: `audit-report.md`, `audit-report.json`, `arm-ready-report.md`, `arm-ready-report.json`.
 

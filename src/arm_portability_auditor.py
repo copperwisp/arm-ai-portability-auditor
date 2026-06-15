@@ -8,6 +8,7 @@ import dataclasses
 import datetime as dt
 import fnmatch
 import json
+import os
 import re
 from pathlib import Path
 from typing import Iterable
@@ -57,6 +58,7 @@ DEFAULT_EXCLUDE_PATTERNS = (
 )
 
 SEVERITY_RANK = {"high": 0, "medium": 1, "info": 2}
+FAIL_ON_CHOICES = ("high", "medium", "info")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -291,6 +293,51 @@ def write_markdown(result: dict, path: Path) -> None:
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def gate_failures(result: dict, fail_on: str | None = None, fail_under_score: int | None = None) -> list[str]:
+    failures: list[str] = []
+
+    if fail_on:
+        threshold_rank = SEVERITY_RANK[fail_on]
+        blocked = [
+            severity
+            for severity, rank in SEVERITY_RANK.items()
+            if rank <= threshold_rank and result["severity_counts"].get(severity, 0)
+        ]
+        if blocked:
+            detail = ", ".join(f"{severity}={result['severity_counts'][severity]}" for severity in blocked)
+            failures.append(f"findings at or above `{fail_on}` severity: {detail}")
+
+    if fail_under_score is not None and result["portability_score"] < fail_under_score:
+        failures.append(f"portability score {result['portability_score']}/100 is below required {fail_under_score}/100")
+
+    return failures
+
+
+def write_github_summary(result: dict, failures: list[str]) -> None:
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary_path:
+        return
+
+    lines = [
+        "## Arm Portability Auditor",
+        "",
+        f"- Files scanned: {result['files_scanned']}",
+        f"- Findings: {result['finding_count']}",
+        f"- Portability score: {result['portability_score']}/100",
+        f"- Severity counts: `{json.dumps(result['severity_counts'], sort_keys=True)}`",
+        "",
+    ]
+    if failures:
+        lines.extend(["### Gate Result", "", "Failed:", ""])
+        lines.extend(f"- {failure}" for failure in failures)
+    else:
+        lines.extend(["### Gate Result", "", "Passed."])
+    lines.append("")
+
+    with Path(summary_path).open("a", encoding="utf-8") as handle:
+        handle.write("\n".join(lines))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Audit an AI project for Arm64 portability risks")
     parser.add_argument("target", type=Path, help="Project directory to scan")
@@ -301,6 +348,21 @@ def main() -> int:
         action="append",
         default=[],
         help="Glob pattern to exclude from scanning. May be used more than once.",
+    )
+    parser.add_argument(
+        "--fail-on",
+        choices=FAIL_ON_CHOICES,
+        help="Exit non-zero if findings at this severity or higher are present.",
+    )
+    parser.add_argument(
+        "--fail-under-score",
+        type=int,
+        help="Exit non-zero if the portability score is below this threshold.",
+    )
+    parser.add_argument(
+        "--github-summary",
+        action="store_true",
+        help="Append a compact report to GitHub Actions step summary when available.",
     )
     args = parser.parse_args()
 
@@ -315,6 +377,14 @@ def main() -> int:
         args.json_path.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
     if not args.markdown and not args.json_path:
         print(json.dumps(result, indent=2, sort_keys=True))
+
+    failures = gate_failures(result, fail_on=args.fail_on, fail_under_score=args.fail_under_score)
+    if args.github_summary:
+        write_github_summary(result, failures)
+    if failures:
+        for failure in failures:
+            print(f"Arm portability gate failed: {failure}")
+        return 2
     return 0
 
 

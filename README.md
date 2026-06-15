@@ -23,7 +23,8 @@ The included GitHub Actions workflow runs the tests and report generation on Git
 1. Run the unit tests with `python -m unittest discover -s tests -v`.
 2. Generate the risky sample report and confirm it surfaces amd64, CUDA/GPU, dependency, cloud-instance, and missing-validation issues.
 3. Generate the Arm-ready sample report and confirm it scores 100.
-4. Open the public Arm64 validation run to verify the same flow passed on an actual Arm64 runner.
+4. Use CI gate mode to fail on high-severity blockers or score regressions.
+5. Open the public Arm64 validation run to verify the same flow passed on an actual Arm64 runner.
 
 ## Demo Walkthrough
 
@@ -52,6 +53,12 @@ Run it against your own project:
 python src/arm_portability_auditor.py /path/to/your/project --markdown arm-portability-report.md --json arm-portability-report.json
 ```
 
+Use it as a CI gate:
+
+```bash
+python src/arm_portability_auditor.py . --markdown arm-portability-report.md --json arm-portability-report.json --fail-on high --fail-under-score 80
+```
+
 Exclude generated files, fixtures, or known demo directories when they would create noise:
 
 ```bash
@@ -69,6 +76,8 @@ The Markdown report includes:
 - a short Arm migration checklist.
 
 JSON output contains the same structured findings for CI, dashboards, or downstream automation.
+
+CI gate mode can fail builds when high-severity findings are present or when the portability score drops below a chosen threshold. See `docs/ci-gate.md`.
 
 ## Examples
 
